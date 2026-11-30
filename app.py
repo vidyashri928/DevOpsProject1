@@ -16,7 +16,7 @@ PAGE = """
 <!doctype html>
 <title>Employee Management System</title>
 <body style="font-family:Arial;margin:30px">
-  <h1>Employee Management System</h1>
+  <h1>Employees Management System</h1>
 
   <h3>Add new employee</h3>
   <form method="post" action="/add">
