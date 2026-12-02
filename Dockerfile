@@ -17,7 +17,7 @@ FROM node:20-alpine
 WORKDIR /app
 ENV PORT=5000
 COPY server/package*.json ./
-RUN npm ci --omit=dev
+RUN npm install --omit=dev
 COPY server/ .
 COPY --from=build /client/dist ./public
 EXPOSE 5000

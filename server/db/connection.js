@@ -1,26 +1,30 @@
-import { MongoClient, ServerApiVersion } from "mongodb";
+import mysql from "mysql2/promise";
 
-const uri = process.env.ATLAS_URI || "";
-const client = new MongoClient(uri, {
-  serverApi: {
-    version: ServerApiVersion.v1,
-    strict: true,
-    deprecationErrors: true,
-  },
+const pool = mysql.createPool({
+  host: process.env.DB_HOST || "mysqldb",
+  user: process.env.DB_USER || "empuser",
+  password: process.env.DB_PASSWORD || "",
+  database: process.env.DB_NAME || "empdb",
+  waitForConnections: true,
+  connectionLimit: 5,
 });
 
-try {
-  // Connect the client to the server
-  await client.connect();
-  // Send a ping to confirm a successful connection
-  await client.db("admin").command({ ping: 1 });
-  console.log(
-   "Pinged your deployment. You successfully connected to MongoDB!"
-  );
-} catch(err) {
-  console.error(err);
+// Create the table when the server starts. Retry until MySQL is ready.
+for (let i = 0; i < 30; i++) {
+  try {
+    await pool.query(
+      "CREATE TABLE IF NOT EXISTS records (" +
+        "id INT AUTO_INCREMENT PRIMARY KEY, " +
+        "name VARCHAR(100) NOT NULL, " +
+        "position VARCHAR(100) NOT NULL, " +
+        "level VARCHAR(20) NOT NULL)"
+    );
+    console.log("Connected to MySQL. Table records is ready.");
+    break;
+  } catch (err) {
+    console.log("Waiting for MySQL...", err.code);
+    await new Promise((r) => setTimeout(r, 2000));
+  }
 }
 
-let db = client.db("employees");
-
-export default db;
+export default pool;
